@@ -1,0 +1,94 @@
+(* main *)
+line_break = '\n' | '\r' ;
+
+whitespace = { ' ' | '\t' | line_break } ; 
+
+comment_line = whitespace, "//", (character - ('/' | line_break)), { character - line_break } ;
+
+garbage = [ { whitespace | comment_line } ] ;
+
+documentation_line = garbage, "///", { character - line_break } ;
+
+entry_separator = garbage, ',' ;
+
+zuh_file = { statement } ;
+
+(* subatomics ??? *)
+digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' ;
+
+(* this is just whatever c# defines a letter as *)
+letter = ? Unicode Category Lu ? 
+       | ? Unicode Category Ll ? 
+       | ? Unicode Category Lt ? 
+       | ? Unicode Category Lm ? 
+       | ? Unicode Category Lo ? ;
+
+character = letter
+          | digit ;
+
+(* atoms *)
+identifier = garbage, (letter | '_'), { letter | digit | '_' } ;
+label = garbage, (letter | '_'), { letter | digit | '_' } ;
+
+(* atoms/literals *)
+string_literal = garbage, '"', { character - '"' }, '"' ;
+
+literal = string_literal ;
+
+(* definitions/schemas *)
+schema_entry = [ documentation_line ], key, expression ;
+
+schema = garbage, '{', [ schema_entry, { entry_separator, schema_entry } ], garbage, '}' ;
+
+(* definitions/keys *)
+expression_key = garbage, '<', expression, garbage, '>', [ garbage, '?' ] ;
+
+dynamic_key = expression_key ;
+
+static_key = label, [ garbage, '?' ] ;
+
+key = dynamic_key | static_key ;
+
+(* definitions/functions *)
+function_parameter = label, garbage, 'sum' | 'schema' ;
+
+function = garbage, '(', [ function_parameter, { entry_separator, function_parameter } ], garbage, ')', expression ;
+
+(* definitions/sum *)
+sum_entry = [ documentation_line ], key ;
+
+sum = garbage, '[', [ sum_entry, { entry_separator, sum_entry } ], garbage, ']' ;
+
+(* expressions *)
+term = function_invocation_expression
+     | identifier_expression
+     | schema_expression
+     | sum_expression
+     | parenthesized_expression ;
+
+function_invocation_expression = identifier, garbage, '(', [ expression, { entry_separator, expression } ], garbage, ')' ;
+
+identifier_expression = identifier ;
+schema_expression = schema ;
+sum_expression = sum ;
+
+parenthesized_expression = garbage, '(', expression, garbage, ')' ;
+
+union_expression = union_expression_side, garbage, '|', union_expression_side ;
+union_expression_side = intersection_expression | intersection_expression_side | union_expression;
+
+intersection_expression = intersection_expression_side, garbage, '&', intersection_expression_side ;
+intersection_expression_side = array_expression | array_expression_side | intersection_expression;
+
+array_expression = array_expression_side, garbage, "[]" ;
+array_expression_side = term | array_expression;
+
+(* statements *)
+import_statement = garbage, "import", string_literal, garbage, ';' ;
+
+statement = import_statement | declaration ;
+
+(* statements/declarations *)
+function_declaration = [ garbage, "export" ], label, function, garbage, ';' ;
+
+expression_declaration = [ documentation_line ], [ garbage, "export" ], label, expression, garbage, ';' ;
