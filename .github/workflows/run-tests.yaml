@@ -1,0 +1,39 @@
+# heavily referencing https://dev.to/cinthiabs/automating-unit-tests-with-xunit-on-github-actions-2ek6
+# better than LLMslopping it
+name: Zuh CI unit tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: check out code
+        uses: actions/checkout@v7
+
+      - name: setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.x"
+
+      - name: restore
+        run: dotnet restore
+      
+      - name: build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: run unit tests with report
+        run: dotnet test --no-build --configuration Release --report-trx --report-trx-filename ./TestResults.trx --results-directory ./TestResults
+
+      - name: upload test results
+        uses: actions/upload-artifact@v7
+        with:
+          name: TestResults
+          path: ./TestResults/TestResults.trx
