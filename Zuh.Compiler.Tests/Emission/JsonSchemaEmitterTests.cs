@@ -11,7 +11,7 @@ namespace Zuh.Compiler.Tests.Emission {
             public void Works() {
                 var emitter = new JsonSchemaEmitter();
 
-                var expected = SchemaResult;
+                var expected = SchemaResult.ReplaceLineEndings();
                 var emitted = emitter.Emit(Root);
                 
                 Assert.Equivalent(expected, emitted);
