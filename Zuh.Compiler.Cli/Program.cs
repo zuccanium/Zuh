@@ -1,4 +1,6 @@
 ﻿using System.CommandLine;
+using System.Diagnostics;
+using Zuh.Compiler.Ast;
 using Zuh.Compiler.Emission;
 using Zuh.Compiler.Generation;
 using Zuh.Compiler.Parsing;
@@ -13,25 +15,22 @@ namespace Zuh.Compiler.Cli {
         public static async Task Main(string[] args) {
             var rootCommand = new RootCommand("CLI for compiling Zuh files");
 
-            var verboseOption = new Option<bool>("--verbose", "-v") {
-                Description = "show detailed output",
-                Recursive = true
-            };
-
             var emitterOption = new Option<EmitterType>("--emitter", "-e") {
-                Description = "which emitter to use"
+                Description = "which emitter to use (only json right now) (defaults to json)",
+                DefaultValueFactory = _ => EmitterType.Json
             };
 
-            var outputOption = new Option<FileInfo>("--output", "-o") {
-                Description = "where to put the output file"
+            var outputOption = new Option<string>("--output", "-o") {
+                Description = "where to output the emitted data (- for stdout)",
+                DefaultValueFactory = _ => "-",
+                Required = true
             };
 
             // TODO: maybe accept multiple?
             var fileArgument = new Argument<FileInfo>("file") {
-                Arity = ArgumentArity.ExactlyOne
+                Arity = ArgumentArity.ExactlyOne,
             };
 
-            rootCommand.Options.Add(verboseOption);
             rootCommand.Options.Add(emitterOption);
             rootCommand.Options.Add(outputOption);
 
@@ -39,14 +38,7 @@ namespace Zuh.Compiler.Cli {
 
             rootCommand.SetAction(async (parseResult, cancellationToken) => {
                 // file handling
-                var file = parseResult.GetValue(fileArgument);
-
-                if (file is not { }) {
-                    Console.Error.WriteLine("no input file provided");
-
-                    return;
-                }
-
+                var file = parseResult.GetRequiredValue(fileArgument);
                 var fileContent = await File.ReadAllTextAsync(file.FullName, cancellationToken);
                 
                 // parsing
@@ -92,27 +84,22 @@ namespace Zuh.Compiler.Cli {
                 var generations = generator.Generate([file.FullName]);
 
                 // emission
-                var emitterType = parseResult.GetValue(emitterOption);
-                var emitter = emitterType switch {
+                var emitterType = parseResult.GetRequiredValue(emitterOption);
+                var emitter = (IEmitter)(emitterType switch {
                     EmitterType.Json => new JsonSchemaEmitter(),
-                    _ => null
-                };
-
-                if (emitter is not { })
-                    throw new Exception("failed to create emitter!");
-
+                    _ => throw new Exception("how does that even happen")
+                });
+                
                 var emission = emitter.Emit(generations[file.FullName]);
 
                 // output
-                var outputFile = parseResult.GetValue(outputOption);
+                var output = parseResult.GetRequiredValue(outputOption);
 
-                if (outputFile is not { }) {
-                    Console.Error.WriteLine("no output file provided");
+                if (output == "-")
+                    await Console.Out.WriteAsync(emission);
 
-                    return;
-                }
-
-                await File.WriteAllTextAsync(outputFile.FullName, emission, cancellationToken);
+                else
+                    await File.WriteAllTextAsync(output, emission, cancellationToken);
             });
 
             await rootCommand.Parse(args).InvokeAsync();

@@ -1,0 +1,11 @@
+/// represents a food item
+/// this is multiline trivia
+/// pretty cool, huh
+export FoodItem {
+    // i can annotate this
+    Name,
+    Description // and i can annotate here too
+};
+
+// since this isnt near anything, this comment doesnt go anywhere in the output
+// i am speaking into the void

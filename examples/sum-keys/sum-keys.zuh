@@ -1,0 +1,14 @@
+characters [
+    Protagonist,
+    Deuteragonist,
+    SideCharacter
+];
+
+export FoodItem {
+    Name,
+    Description,
+    <characters> {
+        BeforeEatReaction
+        AfterEatReaction
+    }
+};

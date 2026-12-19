@@ -1,11 +1,11 @@
-export Difficulties [
+difficulties [
     Easy,
     Normal,
     Hard,
     Lunatic
 ];
 
-character(spellIds keys) {
+character(spellIds sum) {
     Title,
     Name,
     Description,
@@ -21,18 +21,18 @@ character(spellIds keys) {
 export Menu {
     CharacterSelectScreen {
         Characters {
-            Character1 Character([
+            Character1 character([
                 Fireball,
                 Iceball
             ]),
-            Character2 Character([
+            Character2 character([
                 MagicSpell,
                 Idk
             ])
         }
     },
     RankSelectScreen {
-        <Difficulties> {
+        <difficulties> {
             Name,
             Description
         }
