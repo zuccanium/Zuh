@@ -5,7 +5,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Zuh.Compiler", "Zuh.Compiler\Zuh.Compiler.csproj", "{E6DF2228-1F18-4BF2-8B52-F126F1B88B7B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Zuh.Compiler.Console", "Zuh.Compiler.Console\Zuh.Compiler.Console.csproj", "{9857BD15-EC0C-4CFA-8212-67B7EDD9BA1D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Zuh.Compiler.Cli", "Zuh.Compiler.Cli\Zuh.Compiler.Cli.csproj", "{9857BD15-EC0C-4CFA-8212-67B7EDD9BA1D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Zuh.Compiler.Tests", "Zuh.Compiler.Tests\Zuh.Compiler.Tests.csproj", "{BFFF6E4A-2459-4F20-A49B-C0EF1812077B}"
 EndProject
