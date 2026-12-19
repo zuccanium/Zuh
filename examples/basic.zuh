@@ -1,0 +1,40 @@
+export Difficulties [
+    Easy,
+    Normal,
+    Hard,
+    Lunatic
+];
+
+character(spellIds keys) {
+    Title,
+    Name,
+    Description,
+    Shots {
+        <spellIds> {
+            Name,
+            Shot,
+            Option
+        }
+    }
+};
+
+export Menu {
+    CharacterSelectScreen {
+        Characters {
+            Character1 Character([
+                Fireball,
+                Iceball
+            ]),
+            Character2 Character([
+                MagicSpell,
+                Idk
+            ])
+        }
+    },
+    RankSelectScreen {
+        <Difficulties> {
+            Name,
+            Description
+        }
+    }
+};
