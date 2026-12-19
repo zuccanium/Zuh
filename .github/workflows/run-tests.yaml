@@ -18,6 +18,11 @@ jobs:
       - name: check out code
         uses: actions/checkout@v7
 
+      # act (the thing used for local testing) gets upset without this
+      - name: install ICU for act runner
+        if: ${{ env.ACT == 'true' }}
+        run: sudo apt-get update && sudo apt-get install -y libicu-dev
+
       - name: setup .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -33,7 +38,7 @@ jobs:
         run: dotnet test --no-build --configuration Release --report-trx --report-trx-filename ./TestResults.trx --results-directory ./TestResults
 
       - name: upload test results
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v5
         with:
           name: TestResults
           path: ./TestResults/TestResults.trx
