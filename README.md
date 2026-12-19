@@ -1,5 +1,7 @@
 # (っ◔◡◔)っ Zuh
 
+[![Zuh CI unit tests](https://github.com/zuccanium/Zuh/actions/workflows/run-tests.yaml/badge.svg)](https://github.com/zuccanium/Zuh/actions/workflows/run-tests.yaml)
+
 Zuh is a domain-specific programming language for defining schemas that transpile to JSON schema and (in the future) more targets! it's designed for minimal code repetition and and clean syntax.
 
 [examples](./examples) | [specification](./spec) | [extensions](./extensions)
