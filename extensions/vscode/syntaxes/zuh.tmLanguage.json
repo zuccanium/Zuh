@@ -1,0 +1,90 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "Zuh",
+    "patterns": [
+        { "include": "#comments" },
+        { "include": "#keywords" },
+        { "include": "#strings" },
+        { "include": "#operators" },
+        { "include": "#puncutation-comma" },
+        { "include": "#puncutation-semicolon" },
+        { "include": "#brackets" }
+    ],
+    "repository": {
+		"comments": {
+            "patterns": [
+                {
+					"captures": {
+						"1": {
+							"name": "punctuation.definition.comment.zuh"
+						}
+					},
+					"match": "(//).*$\\n?",
+					"name": "comment.line.double-slash.zuh"
+				}
+            ]
+        },
+        "keywords": {
+			"patterns": [
+				{
+                    "name": "keyword.zuh",
+                    "match": "\\b(import|export|sum|schema)"
+				}
+			]
+		},
+        "strings": {
+			"patterns": [
+				{
+					"name": "string.quoted.double.zuh",
+                    "begin": "\"",
+                    "end": "\"",
+                    "captures": {
+                        "0": {
+                            "name": "string.quoted.double.content.zuh"
+                        }
+                    }
+				}
+			]
+		},
+        "operators": {
+            "patterns": [
+                {
+                    "name": "keyword.operator.zuh",
+                    "match": "&|\\|"
+                }
+            ]
+        },
+        "punctuation-comma": {
+			"name": "punctuation.separator.comma.js",
+			"match": ","
+		},
+		"punctuation-semicolon": {
+			"name": "punctuation.terminator.statement.js",
+			"match": ";"
+		},
+        "brackets": {
+			"patterns": [
+				{
+					"begin": "{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.curlybracket.start.zuh"
+                        }
+                    },
+					"end": "}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.curlybracket.end.zuh"
+                        }
+                    },
+                    "patterns": [
+						{
+							"include": "#brackets"
+						}
+					]
+				}
+			]
+		}
+	},
+    "scopeName": "source.zuh"
+}
