@@ -14,8 +14,9 @@ namespace Zuh.Compiler.Semantics.Visitors {
             => [
                 // aggregates identifier symbols for the Declaration handler to use
                 new Overload<Identifier>((node, next) => {
-                    var symbol = UnitSymbolTracker.IdentifierToSymbol[node];
-
+                    if (!UnitSymbolTracker.IdentifierToSymbol.TryGetValue(node, out var symbol))
+                        return;
+                    
                     if(symbol is FunctionParameterSymbol)
                         return;
                     
@@ -24,7 +25,8 @@ namespace Zuh.Compiler.Semantics.Visitors {
                 new Overload<Declaration>((node, next) => {
                     next();
                     
-                    var symbol = UnitSymbolTracker.NodeToPersonalSymbol[node];
+                    if (!UnitSymbolTracker.NodeToPersonalSymbol.TryGetValue(node, out var symbol))
+                        return;
 
                     CompilationSymbolTracker.SymbolToDependencies[symbol] = symbolsInDeclaration;
                     
