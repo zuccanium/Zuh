@@ -526,7 +526,9 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
                     add(
                         i,
                         new SchemaExpression() {
-                            Schema = null!
+                            Schema = new Schema() {
+                                Entries = []
+                            }
                         },
                         new SchemaType()
                     );
@@ -534,7 +536,9 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
                     add(
                         i,
                         new SumExpression() {
-                            Sum = null!
+                            Sum = new Sum() {
+                                Entries = []
+                            }
                         },
                         new SumType()
                     );
