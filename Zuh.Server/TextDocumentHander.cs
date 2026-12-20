@@ -8,6 +8,7 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server.Capabilities;
 using Zuh.Compiler.Parsing;
 using Zuh.Compiler.Semantics.Analyzers;
+using Zuh.Compiler.Utils;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
 namespace Zuh.Server {
@@ -59,35 +60,12 @@ namespace Zuh.Server {
             };
             
             analyzer.Analyze();
+
+            var lineMap = new LineMap(text);
             
             router.TextDocument.PublishDiagnostics(new PublishDiagnosticsParams() {
                 Uri = uri,
                 Diagnostics = new Container<Diagnostic>(analyzer.UnitAnalyzers[uri.Path].Diagnostics.Select(diagnostic => {
-                    var startPosition = null as Position;
-                    var endPosition = null as Position;
-                    
-                    // TODO: FIX!!! THIS SUCKS!!!
-                    if (diagnostic.Location is { } location) {
-                        var lineCount = 0;
-                        var charCount = 0;
-                        
-                        for (var i = 0; i < text.Length; i++) {
-                            var character = text[i];
-                            
-                            if (i == location.Start)
-                                startPosition = new Position(lineCount, charCount);
-                            
-                            else if (i == location.End)
-                                endPosition = new Position(lineCount, charCount);
-            
-                            if (character != '\n')
-                                continue;
-                            
-                            lineCount++;
-                            charCount = 0;
-                        }
-                    } 
-                    
                     return new Diagnostic() {
                         Message = diagnostic.Message,
                         Severity = diagnostic.Severity switch {
@@ -95,9 +73,19 @@ namespace Zuh.Server {
                             Compiler.Diagnostics.Diagnostic.DiagnosticSeverity.Error => DiagnosticSeverity.Error,
                             _ => throw new NotImplementedException()
                         },
-                        Range = startPosition is { } && endPosition is { }
-                            ? new Range(startPosition, endPosition)
-                            : new Range(0, 0, 0, 1) // TODO: yeah
+                        // please give me closure support 😭
+                        Range = new Func<Range>(() => {
+                            if (diagnostic.Location is { } location) {
+                                var (startLine, startCol) = lineMap.IndexToLineAndCol(location.Start);
+                                var (endLine, endCol) = lineMap.IndexToLineAndCol(location.End);
+
+                                return new Range(startLine, startCol, endLine, endCol);
+                            }
+
+                            var (fileEndLine, fileEndCol) = lineMap.IndexToLineAndCol(text.Length);
+
+                            return new Range(0, 0, fileEndLine, fileEndCol);
+                        })()
                     };
                 }))
             });
