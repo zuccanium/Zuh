@@ -72,6 +72,9 @@ namespace Zuh.Compiler.Semantics.Visitors {
                         return;
                     }
 
+                    if (!functionArguments.All(arg => UnitTypeTracker.ExpressionToType.ContainsKey(arg)))
+                        return;
+
                     foreach(var (parameter, argument) in functionSymbol.Parameters.Zip(functionArguments)) {
                         var argumentType = UnitTypeTracker.ExpressionToType[argument];
                         
