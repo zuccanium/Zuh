@@ -51,9 +51,8 @@ namespace Zuh.Server {
             var text = request.ContentChanges.First().Text;
             var parsed = ZuhParser.ParseOrThrow(text);
             
-            // TODO: add import stuff
             var analyzer = new CompilationAnalyzer() {
-                ImportResolver = null!,
+                ImportResolver = new FileImportResolver(),
                 UnitAsts = new() {
                     [uri.Path] = parsed
                 }

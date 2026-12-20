@@ -120,9 +120,7 @@ namespace Zuh.Compiler.Semantics.Visitors {
                     declareType(node, new SumType());
                 }),
                 new Overload<IdentifierExpression>((node, next) => {
-                    var symbol = UnitSymbolTracker.IdentifierToSymbol[node.Identifier];
-
-                    if(symbol.Type is not { } type) {
+                    if(UnitSymbolTracker.IdentifierToSymbol.GetValueOrDefault(node.Identifier) is not { Type: { } type }) {
                         Diagnostics.Add(new IdentifierTypeResolutionError() {
                             Identifier = node.Identifier.Value,
                             Location = node.Identifier.SourceSpan
