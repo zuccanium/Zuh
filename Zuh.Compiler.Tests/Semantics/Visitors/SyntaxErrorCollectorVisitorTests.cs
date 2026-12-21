@@ -5,18 +5,11 @@ using Zuh.Compiler.Semantics.Visitors;
 
 namespace Zuh.Compiler.Tests.Semantics.Visitors {
     public class SyntaxErrorCollectorVisitorTests {
-        // copied from another file
-        private static readonly SourceSpan arbitrarySourceSpan
-            = new() {
-                Start = 10,
-                End = 11
-            };
-        
         [Fact]
         public void SyntaxErrorCollectorVisitor_Collects_ErrorStatement() {
             var errorStatement = new ErrorStatement() {
                 Error = new ExpectionError { Expected = [], Unexpected = "" },
-                SourceSpan = arbitrarySourceSpan
+                SourceSpan = SourceSpan.Zero
             };
             
             var file = new ZuhFile() {

@@ -7,6 +7,7 @@ using Zuh.Compiler.Parsing;
 using Zuh.Compiler.Semantics.Analyzers;
 using Zuh.Compiler.Semantics.Types;
 using Zuh.Compiler.Utils;
+using Zuh.Server.Extensions;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
 namespace Zuh.Server {
@@ -25,16 +26,12 @@ namespace Zuh.Server {
             
             analyzer.Analyze();
 
-            var lineMap = new LineMap(text);
             var symbolTracker = analyzer.UnitAnalyzers[request.TextDocument.Uri.Path].UnitSymbolTracker;
 
             var symbols = new List<SymbolInformationOrDocumentSymbol>();
 
             foreach (var (node, personalSymbol) in symbolTracker.NodeToPersonalSymbol) {
-                var start = lineMap.IndexToLineAndCol(node.SourceSpan!.Value.Start);
-                var end = lineMap.IndexToLineAndCol(node.SourceSpan!.Value.End);
-
-                if (node is not Declaration)
+                if (node is not Declaration declarationNode)
                     continue;
                 
                 symbols.Add(new DocumentSymbol() {
@@ -49,10 +46,8 @@ namespace Zuh.Server {
                     Detail = node is IDocumentationHolder { FormattedLines: { } formattedLines }
                         ? string.Join(Environment.NewLine, formattedLines)
                         : null,
-                    
-                    // TODO: JASO;DFJOAIDSFL
-                    Range = new Range(start.Line, start.Col, end.Line, end.Col),
-                    SelectionRange = new Range(start.Line, start.Col, end.Line, end.Col)
+                    Range = declarationNode.SourceSpan!.Value.ToRange(),
+                    SelectionRange = declarationNode.Name.SourceSpan!.Value.ToRange()
                 });
             }
             

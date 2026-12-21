@@ -8,16 +8,24 @@ namespace Zuh.Compiler.Tests.Infrastructure {
             var outerExpected = new SpanMarker() {
                 Value = "yo hi",
                 SourceSpan = new SourceSpan() {
-                    Start = 0,
-                    End = 5
+                    StartIndex = 0,
+                    StartLine = 0,
+                    StartChar = 0,
+                    EndIndex = 5,
+                    EndLine = 0,
+                    EndChar = 5
                 }
             };
 
             var innerExpected = new SpanMarker() {
                 Value = "hi",
                 SourceSpan = new SourceSpan() {
-                    Start = 3,
-                    End = 5
+                    StartIndex = 3,
+                    StartLine = 0,
+                    StartChar = 3,
+                    EndIndex = 5,
+                    EndLine = 0,
+                    EndChar = 5
                 }
             };
             

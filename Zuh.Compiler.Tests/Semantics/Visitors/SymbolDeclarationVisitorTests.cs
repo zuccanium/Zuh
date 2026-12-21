@@ -8,12 +8,6 @@ using Zuh.Compiler.Semantics.Visitors;
 
 namespace Zuh.Compiler.Tests.Semantics.Visitors {
     public class SymbolDeclarationVisitorTests {
-        private static readonly SourceSpan arbitrarySourceSpan
-            = new() {
-                Start = 10,
-                End = 11
-            };
-        
         [Fact]
         public void SymbolDeclarationVisitor_Works_WithRootStatements() {
             var schema = new ExpressionDeclaration() {
@@ -159,7 +153,7 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
             };
 
             var secondDeclaration = firstDeclaration with {
-                SourceSpan = arbitrarySourceSpan
+                SourceSpan = SourceSpan.Zero
             };
             
             var file = new ZuhFile() {
@@ -214,7 +208,7 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
             };
 
             var secondParameter = firstParameter with {
-                SourceSpan = arbitrarySourceSpan
+                SourceSpan = SourceSpan.Zero
             };
 
             var func = new FunctionDeclaration() {

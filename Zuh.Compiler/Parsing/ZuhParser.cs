@@ -16,14 +16,20 @@ namespace Zuh.Compiler.Parsing {
 
         internal static Parser<char, TokenAndSource<T>> WithSource<T>(Parser<char, T> parser)
             => (
-                from start in CurrentOffset
+                from startOffset in CurrentOffset
+                from startPos in CurrentPos
                 from token in parser
-                from end in CurrentOffset
+                from endOffset in CurrentOffset
+                from endPos in CurrentPos
                 select new TokenAndSource<T>() {
                     Token = token,
                     SourceSpan = new SourceSpan() {
-                        Start = start,
-                        End = end
+                        StartIndex = startOffset,
+                        StartLine = startPos.Line - 1,
+                        StartChar = startPos.Col - 1,
+                        EndIndex = endOffset,
+                        EndLine = endPos.Line - 1,
+                        EndChar = endPos.Col - 1
                     }
                 }
             );
@@ -102,8 +108,12 @@ namespace Zuh.Compiler.Parsing {
                         SourceSpan = statements.Any()
                             ? statements.First().SourceSpan - statements.Last().SourceSpan
                             : new SourceSpan() {
-                                Start = 0,
-                                End = 0
+                                StartIndex = 0,
+                                StartLine = 0,
+                                StartChar = 0,
+                                EndIndex = 0,
+                                EndLine = 0,
+                                EndChar = 0
                             }
                     }
                 );

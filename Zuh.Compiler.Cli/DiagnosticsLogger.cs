@@ -60,7 +60,7 @@ namespace Zuh.Compiler.Cli {
                     // location
                     if (diagnostic.Location is { } location) {
                         Console.WriteLine(new string(' ', bulletString.Length));
-                        Console.Write($"at {sourceFiles[id][location.Start .. location.End]}");
+                        Console.Write($"at {sourceFiles[id][location.StartIndex .. location.EndIndex]}");
                     }
 
                     Console.WriteLine("\n");

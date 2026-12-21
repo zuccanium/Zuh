@@ -14,15 +14,12 @@ namespace Zuh.Server {
     public class SemanticTokensHandler : SemanticTokensHandlerBase {
         public class SemanticTokenVisitor : Visitor {
             public required UnitAnalyzer Analyzer { get; init; }
-            public required LineMap LineMap { get; init; }
             public required SemanticTokensBuilder Builder { get; init; }
             
             protected override List<Overload> Overloads
                 => [
                     new Overload<ImportStatement>((node, next) => {
-                        var start = LineMap.IndexToLineAndCol(node.SourceSpan!.Value.Start);
-                        
-                        Builder.Push(start.Line, start.Col, "import".Length, SemanticTokenType.Keyword, SemanticTokenModifier.Defaults);
+                        Builder.Push(node.SourceSpan!.Value.StartLine, node.SourceSpan!.Value.StartChar, "import".Length, SemanticTokenType.Keyword, SemanticTokenModifier.Defaults);
                         
                         next();
                     })
@@ -83,7 +80,7 @@ namespace Zuh.Server {
             ITextDocumentIdentifierParams identifier,
             CancellationToken cancellationToken
         ) {
-            var text = await File.ReadAllTextAsync(DocumentUri.GetFileSystemPath(identifier), cancellationToken).ConfigureAwait(false);
+            var text = await File.ReadAllTextAsync(DocumentUri.GetFileSystemPath(identifier)!, cancellationToken).ConfigureAwait(false);
             
             var parsed = ZuhParser.ParseOrThrow(text);
             
@@ -96,11 +93,8 @@ namespace Zuh.Server {
             
             analyzer.Analyze();
 
-            var lineMap = new LineMap(text);
-
             var visitor = new SemanticTokenVisitor() {
                 Analyzer = analyzer.UnitAnalyzers[identifier.TextDocument.Uri.Path],
-                LineMap = lineMap,
                 Builder = builder
             };
             

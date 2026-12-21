@@ -220,10 +220,7 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
         public void Visit_BadIdentifier_CreatesDiagnostic() {
             var identifier = new Identifier() {
                 Value = "identifier",
-                SourceSpan = new SourceSpan() {
-                    Start = 235, // completely arbitrary numbers
-                    End = 2903
-                }
+                SourceSpan = SourceSpan.Zero
             };
 
             var declaration = new ExpressionDeclaration() {

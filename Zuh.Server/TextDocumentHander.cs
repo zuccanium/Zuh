@@ -9,6 +9,7 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Server.Capabilities;
 using Zuh.Compiler.Parsing;
 using Zuh.Compiler.Semantics.Analyzers;
 using Zuh.Compiler.Utils;
+using Zuh.Server.Extensions;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
 namespace Zuh.Server {
@@ -59,8 +60,6 @@ namespace Zuh.Server {
             };
             
             analyzer.Analyze();
-
-            var lineMap = new LineMap(text);
             
             router.TextDocument.PublishDiagnostics(new PublishDiagnosticsParams() {
                 Uri = uri,
@@ -72,19 +71,9 @@ namespace Zuh.Server {
                             Compiler.Diagnostics.Diagnostic.DiagnosticSeverity.Error => DiagnosticSeverity.Error,
                             _ => throw new NotImplementedException()
                         },
-                        // please give me closure support 😭
-                        Range = new Func<Range>(() => {
-                            if (diagnostic.Location is { } location) {
-                                var (startLine, startCol) = lineMap.IndexToLineAndCol(location.Start);
-                                var (endLine, endCol) = lineMap.IndexToLineAndCol(location.End);
-
-                                return new Range(startLine, startCol, endLine, endCol);
-                            }
-
-                            var (fileEndLine, fileEndCol) = lineMap.IndexToLineAndCol(text.Length);
-
-                            return new Range(0, 0, fileEndLine, fileEndCol);
-                        })()
+                        Range = diagnostic.Location is { } location 
+                            ? location.ToRange() 
+                            : parsed.SourceSpan!.Value.ToRange()
                     };
                 }))
             });
