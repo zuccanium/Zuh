@@ -1,0 +1,6 @@
+export Difficulties [
+    Easy,
+    Normal,
+    Hard,
+    Lunatic
+];
