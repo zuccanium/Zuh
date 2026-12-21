@@ -6,6 +6,7 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Zuh.Compiler.Ast;
 using Zuh.Compiler.Parsing;
 using Zuh.Compiler.Semantics.Analyzers;
+using Zuh.Compiler.Semantics.Types;
 using Zuh.Compiler.Semantics.Visitors;
 using Zuh.Compiler.Utils;
 using Range = System.Range;
@@ -18,12 +19,71 @@ namespace Zuh.Server {
             
             protected override List<Overload> Overloads
                 => [
-                    new Overload<ImportStatement>((node, next) => {
-                        Builder.Push(node.SourceSpan!.Value.StartLine, node.SourceSpan!.Value.StartChar, "import".Length, SemanticTokenType.Keyword, SemanticTokenModifier.Defaults);
+                    new Overload<StaticKey>((node, next) => {
+                        push(
+                            node,
+                            SemanticTokenType.Property,
+                            SemanticTokenModifier.Declaration
+                        );
+
+                        next();
+                    }),
+                    new Overload<FunctionParameter>((node, next) => {
+                        push(
+                            node.Name,
+                            SemanticTokenType.Parameter,
+                            SemanticTokenModifier.Declaration
+                        );
+                        
+                        next();
+                    }),
+                    new Overload<Identifier>((node, next) => {
+                        var symbol = Analyzer.UnitSymbolTracker.IdentifierToSymbol[node];
+                        
+                        if (symbol.Type is FunctionType)
+                            push(
+                                node,
+                                SemanticTokenType.Method
+                            );
+
+                        else
+                            push(
+                                node,
+                                SemanticTokenType.Variable
+                            );
+                        
+                        next();
+                    }),
+                    new Overload<Declaration>((node, next) => {
+                        push(
+                            node.Name,
+                            SemanticTokenType.Variable,
+                            SemanticTokenModifier.Declaration,
+                            SemanticTokenModifier.Definition
+                        );
                         
                         next();
                     })
                 ];
+
+            private void push(ZuhNode node, int length, SemanticTokenType type, params IEnumerable<SemanticTokenModifier> modifiers) {
+                Builder.Push(
+                    node.SourceSpan!.Value.StartLine,
+                    node.SourceSpan!.Value.StartChar,
+                    node.SourceSpan!.Value.Length,
+                    type,
+                    modifiers
+                );
+            }
+            
+            private void push(ZuhNode node, SemanticTokenType type, params IEnumerable<SemanticTokenModifier> modifiers) {
+                push(
+                    node,
+                    node.SourceSpan!.Value.Length,
+                    type,
+                    modifiers
+                );
+            }
         }
         
         private readonly ILogger logger;

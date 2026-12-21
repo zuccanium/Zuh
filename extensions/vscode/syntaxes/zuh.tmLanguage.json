@@ -7,8 +7,7 @@
         { "include": "#strings" },
         { "include": "#operators" },
         { "include": "#puncutation-comma" },
-        { "include": "#puncutation-semicolon" },
-        { "include": "#brackets" }
+        { "include": "#puncutation-semicolon" }
     ],
     "repository": {
 		"comments": {
@@ -61,29 +60,6 @@
 		"punctuation-semicolon": {
 			"name": "punctuation.terminator.statement.js",
 			"match": ";"
-		},
-        "brackets": {
-			"patterns": [
-				{
-					"begin": "{",
-                    "beginCaptures": {
-                        "0": {
-                            "name": "punctuation.curlybracket.start.zuh"
-                        }
-                    },
-					"end": "}",
-                    "endCaptures": {
-                        "0": {
-                            "name": "punctuation.curlybracket.end.zuh"
-                        }
-                    },
-                    "patterns": [
-						{
-							"include": "#brackets"
-						}
-					]
-				}
-			]
 		}
 	},
     "scopeName": "source.zuh"

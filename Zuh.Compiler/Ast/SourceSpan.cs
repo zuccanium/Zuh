@@ -6,6 +6,8 @@
         public required int EndIndex { get; init; }
         public required int EndLine { get; init; }
         public required int EndChar { get; init; }
+        
+        public int Length => EndChar - StartChar;
 
         public static SourceSpan Zero => new SourceSpan() {
             StartIndex = 0,

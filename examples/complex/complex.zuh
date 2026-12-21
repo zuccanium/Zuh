@@ -1,15 +1,13 @@
-difficulties [
-    Easy,
-    Normal,
-    Hard,
-    Lunatic
-];
+import "difficulties.zuh";
+import "dialogue-node.zuh";
 
 character(spellIds sum) {
     Title,
     Name,
     Description,
     Shots {
+        /// the name should be short
+        /// the shot should also be short
         <spellIds> {
             Name,
             Shot,
@@ -18,6 +16,13 @@ character(spellIds sum) {
     }
 };
 
+menuDialogueNode DialogueNode | {
+    ExtraTextForMenu? // menu dialogue gets an extra remark for being in the menu or something
+};
+
+/// this is the main menu
+/// it appears when you launch the game
+/// cool stuff happens here
 export Menu {
     CharacterSelectScreen {
         Characters {
@@ -32,9 +37,10 @@ export Menu {
         }
     },
     RankSelectScreen {
-        <difficulties> {
+        <Difficulties> {
             Name,
             Description
         }
-    }
+    },
+    Dialogue menuDialogueNode[]
 };

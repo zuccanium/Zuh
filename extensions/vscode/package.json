@@ -19,6 +19,11 @@
       "aliases": ["Zuh", "zuh"],
       "extensions": [".zuh"],
       "configuration": "./zuh.language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "zuh",
+      "scopeName": "source.zuh",
+      "path": "./syntaxes/zuh.tmLanguage.json"
     }]
   }
 }
