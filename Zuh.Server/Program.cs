@@ -15,6 +15,8 @@ namespace Zuh.Server {
                             .SetMinimumLevel(LogLevel.Warning)
                     )
                     .WithHandler<TextDocumentHandler>()
+                    // .WithHandler<DocumentSymbolHandler>()
+                    .WithHandler<SemanticTokensHandler>()
                     // .WithServices(services => {
                     //     services.AddSingleton(provider => {
                     //         

@@ -8,7 +8,7 @@ namespace Zuh.Compiler.Utils {
                     starts.Add(i + 1);
         }
 
-        public (int line, int col) IndexToLineAndCol(int index) {
+        public (int Line, int Col) IndexToLineAndCol(int index) {
             var min = 0;
             var max = starts.Count;
    

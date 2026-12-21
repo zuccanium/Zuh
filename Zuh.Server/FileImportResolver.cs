@@ -6,7 +6,10 @@ namespace Zuh.Server {
         // copied from cli
         public IImportResolution ResolveImport(string sourceId, string module) {
             // sourceId is the uri path
-            var sourcePath = DocumentUri.GetFileSystemPath(sourceId);
+            if (DocumentUri.GetFileSystemPath(sourceId) is not { } sourcePath)
+                return new FileImportResolution() {
+                    Success = false
+                };
             
             // converting to full paths to avoid instances of the same file with different names because of relative path bs
             var sourceFullPath = Path.Combine(Directory.GetCurrentDirectory(), sourcePath);
