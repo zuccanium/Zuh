@@ -25,5 +25,15 @@ namespace Zuh.Compiler.Tests.Parsing {
             Assert.True(result.Success);
             Assert.IsType<ImportStatement>(result.Value, exactMatch: false);
         }
+        
+        [Fact]
+        public void Parse_InvalidStatement_CreatesErrorStatement() {
+            Resolve(Mark(out var importStatementMarker, $"jhhjelrehj selrghjliuserhgliousehrjgliu serg seergj se;"));
+            
+            var result = ZuhParser.Statement.Parse(importStatementMarker.Value);
+            
+            Assert.True(result.Success);
+            Assert.IsType<ErrorStatement>(result.Value, exactMatch: false);
+        }
     }
 }
