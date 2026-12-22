@@ -50,20 +50,21 @@ namespace Zuh.Compiler.Semantics.Visitors {
                 }),
                 new Overload<FunctionInvocationExpression>((node, next) => {
                     next();
-                    
-                    var symbol = UnitSymbolTracker.IdentifierToSymbol[node.FunctionIdentifier];
+
+                    if(!UnitSymbolTracker.IdentifierToSymbol.TryGetValue(node.FunctionIdentifier, out var symbol))
+                        return;
 
                     if(symbol is not FunctionDeclarationSymbol functionSymbol)
                         throw new Exception();
 
-                    var functionArgumentTuples = stack.Reverse().ToList();
+                    var functionArguments = node.Arguments;
                     
                     stack.Clear();
                     
-                    if(functionArgumentTuples.Count != functionSymbol.Parameters.Length) {
+                    if(functionArguments.Length != functionSymbol.Parameters.Length) {
                         Diagnostics.Add(new InvalidFunctionArgumentCountError() {
                             ParameterCount = functionSymbol.Parameters.Length,
-                            ArgumentCount = functionArgumentTuples.Count,
+                            ArgumentCount = functionArguments.Length,
                             FunctionName = functionSymbol.Name,
                             Location = node.SourceSpan
                         });
@@ -71,13 +72,18 @@ namespace Zuh.Compiler.Semantics.Visitors {
                         return;
                     }
 
-                    foreach(var (parameter, argumentTuple) in functionSymbol.Parameters.Zip(functionArgumentTuples)) {
-                        if(argumentTuple.Type != parameter.Type)
+                    if (!functionArguments.All(arg => UnitTypeTracker.ExpressionToType.ContainsKey(arg)))
+                        return;
+
+                    foreach(var (parameter, argument) in functionSymbol.Parameters.Zip(functionArguments)) {
+                        var argumentType = UnitTypeTracker.ExpressionToType[argument];
+                        
+                        if(argumentType != parameter.Type)
                             Diagnostics.Add(new InvalidFunctionArgumentError() {
                                 ExpectedType = parameter.Type!,
-                                ProvidedType = argumentTuple.Type,
+                                ProvidedType = argumentType,
                                 ParameterName = parameter.Name,
-                                Location = argumentTuple.Expression.SourceSpan
+                                Location = argument.SourceSpan
                             });
                     }
 
@@ -104,15 +110,17 @@ namespace Zuh.Compiler.Semantics.Visitors {
                         declareType(node, inner);
                 }),
                 new Overload<SchemaExpression>((node, next) => {
+                    next();
+                    
                     declareType(node, new SchemaType());
                 }),
                 new Overload<SumExpression>((node, next) => {
+                    next();
+                    
                     declareType(node, new SumType());
                 }),
                 new Overload<IdentifierExpression>((node, next) => {
-                    var symbol = UnitSymbolTracker.IdentifierToSymbol[node.Identifier];
-
-                    if(symbol.Type is not { } type) {
+                    if(UnitSymbolTracker.IdentifierToSymbol.GetValueOrDefault(node.Identifier) is not { Type: { } type }) {
                         Diagnostics.Add(new IdentifierTypeResolutionError() {
                             Identifier = node.Identifier.Value,
                             Location = node.Identifier.SourceSpan

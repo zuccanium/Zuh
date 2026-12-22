@@ -20,8 +20,12 @@ namespace Zuh.Compiler.Tests.Parsing.Atoms {
             var expected = new Identifier() {
                 Value = value,
                 SourceSpan = new SourceSpan() {
-                    Start = 0,
-                    End = value.Length
+                    StartIndex = 0,
+                    StartLine = 0,
+                    StartChar = 0,
+                    EndIndex = value.Length,
+                    EndLine = 0,
+                    EndChar = value.Length
                 }
             };
             
@@ -46,7 +50,14 @@ namespace Zuh.Compiler.Tests.Parsing.Atoms {
 
             var expected = new Identifier() {
                 Value = name,
-                SourceSpan = value.GetSpan(name)
+                SourceSpan = new SourceSpan() {
+                    StartIndex = leftPadding.Length,
+                    StartLine = 0,
+                    StartChar = leftPadding.Length,
+                    EndIndex = leftPadding.Length + name.Length,
+                    EndLine = 0,
+                    EndChar = leftPadding.Length + name.Length
+                }
             };
             
             Assert.Equivalent(expected, result.Value);

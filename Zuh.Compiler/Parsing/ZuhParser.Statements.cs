@@ -35,7 +35,14 @@ namespace Zuh.Compiler.Parsing {
                 = OneOf(
                     Try(ImportStatement.Cast<Statement>()),
                     Try(Declaration.Cast<Statement>())
-                );
+                ).RecoverWith((errorHandler) => (
+                    from any in Token(AnyCharExcept(';').AtLeastOnce())
+                    from end in WithSource(Char(';').Optional())
+                    select (Statement)(new ErrorStatement() {
+                        Error = ExpectionError.FromParseError(errorHandler),
+                        SourceSpan = any.SourceSpan - end.SourceSpan
+                    })
+                ));
         }
     }
 }

@@ -88,27 +88,60 @@ namespace Zuh.Compiler.Tests.Infrastructure {
         }
 
         public static void Resolve(MappingNode node) {
-            StringBuilder recur(MappingNode current, int startIndex) {
+            StringBuilder recur(MappingNode current, ref int index, ref int lineCount, ref int charCount) {
                 var builder = new StringBuilder();
+
+                var startIndex = index;
+                var startLine = lineCount;
+                var startChar = charCount;
                     
                 foreach(var child in current.Children) {
-                    if(child is StringNode stringChild)
+                    if (child is StringNode stringChild) {
                         builder.Append(stringChild.Value);
 
-                    else if(child is MappingNode mappingChild)
-                        builder.Append(recur(mappingChild, startIndex + builder.Length));
+                        index += stringChild.Value.Length;
+
+                        foreach (var character in stringChild.Value) {
+                            charCount++;
+
+                            if (character != '\n')
+                                continue;
+                            
+                            charCount = 0;
+                            lineCount++;
+                        }
+                    }
+
+                    else if (child is MappingNode mappingChild) {
+                        var subBuilder = recur(
+                            mappingChild,
+                            ref index,
+                            ref lineCount,
+                            ref charCount
+                        );
+                        
+                        builder.Append(subBuilder);
+                    }
                 }
 
                 current.SpanMarker.Value = builder.ToString();
                 current.SpanMarker.SourceSpan = new SourceSpan() {
-                    Start = startIndex,
-                    End = startIndex + builder.Length
+                    StartIndex = startIndex,
+                    StartLine = startLine,
+                    StartChar = startChar,
+                    EndIndex = index,
+                    EndLine = lineCount,
+                    EndChar = charCount
                 };
 
                 return builder;
             }
+
+            var index = 0;
+            var lineCount = 0;
+            var charCount = 0;
                 
-            recur(node, 0);
+            recur(node, ref index, ref lineCount, ref charCount);
         }
     }
 }

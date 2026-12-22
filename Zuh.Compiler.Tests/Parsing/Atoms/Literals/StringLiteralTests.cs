@@ -18,8 +18,12 @@ namespace Zuh.Compiler.Tests.Parsing.Atoms.Literals {
                     new StringLiteral() {
                         Value = "",
                         SourceSpan = new SourceSpan() {
-                            Start = 0,
-                            End = 2
+                            StartIndex = 0,
+                            StartLine = 0,
+                            StartChar = 0,
+                            EndIndex = 2,
+                            EndLine = 0,
+                            EndChar = 2
                         }
                     }
                 );
@@ -32,7 +36,14 @@ namespace Zuh.Compiler.Tests.Parsing.Atoms.Literals {
                     value,
                     new StringLiteral() {
                         Value = content,
-                        SourceSpan = value.GetSpan()
+                        SourceSpan = new SourceSpan() {
+                            StartIndex = 0,
+                            StartLine = 0,
+                            StartChar = 0,
+                            EndIndex = content.Length + 2,
+                            EndLine = 0,
+                            EndChar = content.Length + 2
+                        }
                     }
                 );
             }

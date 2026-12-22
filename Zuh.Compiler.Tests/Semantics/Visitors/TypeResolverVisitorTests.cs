@@ -223,10 +223,7 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
             }
 
             private void add(int arguments, int parameters) {
-                var invocationSourceSpan = new SourceSpan() {
-                    Start = 10,
-                    End = 11
-                };
+                var invocationSourceSpan = SourceSpan.Zero;
                 
                 Add(
                     new FunctionInvocationExpression() {
@@ -526,7 +523,9 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
                     add(
                         i,
                         new SchemaExpression() {
-                            Schema = null!
+                            Schema = new Schema() {
+                                Entries = []
+                            }
                         },
                         new SchemaType()
                     );
@@ -534,7 +533,9 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
                     add(
                         i,
                         new SumExpression() {
-                            Sum = null!
+                            Sum = new Sum() {
+                                Entries = []
+                            }
                         },
                         new SumType()
                     );
@@ -684,10 +685,7 @@ namespace Zuh.Compiler.Tests.Semantics.Visitors {
         public void Visit_InvalidIdentifierExpression_CreatesDiagnostic() {
             var identifier = new Identifier() {
                 Value = "identifier",
-                SourceSpan = new SourceSpan() {
-                    Start = 10,
-                    End = 122
-                }
+                SourceSpan = SourceSpan.Zero
             };
             
             var identifierExpression = new IdentifierExpression() {

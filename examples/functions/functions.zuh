@@ -1,7 +1,7 @@
 characterFoodReaction(emotions sum) {
-    GenericReaction
-    <sumKey> {
-        BeforeEatReaction
+    GenericReaction,
+    <emotions> {
+        BeforeEatReaction,
         AfterEatReaction
     }
 };
@@ -10,7 +10,7 @@ export FoodItem {
     Name,
     Description,
     Reactions {
-        AngryPerson characterFoodReaction([Upset, Mad])
+        AngryPerson characterFoodReaction([Upset, Mad]),
         JollyPerson characterFoodReaction([Happy, Cheery])
     }
 };

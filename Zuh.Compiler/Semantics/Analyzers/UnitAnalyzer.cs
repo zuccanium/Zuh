@@ -31,6 +31,13 @@ namespace Zuh.Compiler.Semantics.Analyzers {
         /// everything that can be done in full isolation from other units.
         /// </summary>
         public void CreateScopesAndSymbols() {
+            // might as well put this in here
+            var syntaxErrorCollectorVisitor = new SyntaxErrorCollectorVisitor() {
+                Diagnostics = Diagnostics
+            };
+            
+            syntaxErrorCollectorVisitor.Visit(UnitAst);
+            
             // scope creation
             var scopeCreatorVisitor = new ScopeCreatorVisitor() {
                 UnitScopeTracker = UnitScopeTracker

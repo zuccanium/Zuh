@@ -8,6 +8,6 @@ namespace Zuh.Compiler.Semantics.Diagnostics {
         public required ZuhType ProvidedType { get; init; }
 
         public override string Message
-            => $"expected expression of type {ExpectedType.String} instead of {ProvidedType} for parameter {ParameterName}";
+            => $"expected expression of type {ExpectedType.String} instead of {ProvidedType.String} for parameter {ParameterName}";
     }
 }
