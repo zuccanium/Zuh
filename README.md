@@ -34,8 +34,9 @@ Zuh can also be used via a project/package reference. this is only really useful
 ## development progress
 
 as of writing this, Zuh is still **very much** in development. the main remaining things are 
-- **diagnostic handling**: in a lot of cases, the compiler will throw exceptions at you instead of properly returning a diagnostic.
 - **documentation**: everything needs to be documented.
+- **extension polishing**: the extension is in a workable state, but it's missing things like autocomplete and hover information. there are also probably a few bugs to figure out.
+- **refactoring**: right now, the AST is doing the job of both an AST and a CST; it would be nice to separate the two. it would also be cool to make the analyzer more dynamic so the extension doesn't have to recalculate everything frequently (hard).
 
 ## contributing
 
