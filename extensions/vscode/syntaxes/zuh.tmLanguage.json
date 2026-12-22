@@ -49,7 +49,7 @@
             "patterns": [
                 {
                     "name": "keyword.operator.zuh",
-                    "match": "&|\\|"
+                    "match": "&|\\||\\?"
                 }
             ]
         },
