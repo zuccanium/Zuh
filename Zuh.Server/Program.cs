@@ -20,6 +20,7 @@ namespace Zuh.Server {
                     .WithHandler<TextDocumentHandler>()
                     .WithHandler<DocumentSymbolHandler>()
                     .WithHandler<SemanticTokensHandler>()
+                    .WithHandler<DiagnosticHandler>()
             );
             
             await server.WaitForExit.ConfigureAwait(false);

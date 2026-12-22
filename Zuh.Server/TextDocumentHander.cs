@@ -6,6 +6,7 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server.Capabilities;
+using OmniSharp.Extensions.LanguageServer.Protocol.Workspace;
 using Zuh.Compiler.Parsing;
 using Zuh.Compiler.Semantics.Analyzers;
 using Zuh.Compiler.Utils;
@@ -18,12 +19,6 @@ namespace Zuh.Server {
         private readonly ILogger<TextDocumentHandler> logger;
         private readonly ILanguageServerConfiguration configuration;
         private readonly DocumentStore documentStore;
-        
-        private readonly TextDocumentSelector textDocumentSelector = new TextDocumentSelector(
-            new TextDocumentFilter() {
-                Pattern = "**/*.zuh"
-            }
-        );
 
         public TextDocumentHandler(ILanguageServerFacade router, ILogger<TextDocumentHandler> logger, ILanguageServerConfiguration configuration, DocumentStore documentStore) {
             this.router = router;
@@ -45,36 +40,10 @@ namespace Zuh.Server {
         public override async Task<Unit> Handle(DidChangeTextDocumentParams request, CancellationToken cancellationToken) {
             await Task.Yield();
 
-            var uri = request.TextDocument.Uri;
-            var cachedDocument = documentStore.Update(uri.Path, request.ContentChanges.First().Text);
+            documentStore.Update(request.TextDocument.Uri.Path, request.ContentChanges.First().Text);
             
-            var analyzer = new CompilationAnalyzer() {
-                ImportResolver = new FileImportResolver() {
-                    Store = documentStore
-                },
-                UnitAsts = new() {
-                    [uri.Path] = cachedDocument.Parsed
-                }
-            };
-            
-            analyzer.Analyze();
-            
-            router.TextDocument.PublishDiagnostics(new PublishDiagnosticsParams() {
-                Uri = uri,
-                Diagnostics = new Container<Diagnostic>(analyzer.UnitAnalyzers[uri.Path].Diagnostics.Select(diagnostic => {
-                    return new Diagnostic() {
-                        Message = diagnostic.Message,
-                        Severity = diagnostic.Severity switch {
-                            Compiler.Diagnostics.Diagnostic.DiagnosticSeverity.Warning => DiagnosticSeverity.Warning,
-                            Compiler.Diagnostics.Diagnostic.DiagnosticSeverity.Error => DiagnosticSeverity.Error,
-                            _ => throw new NotImplementedException()
-                        },
-                        Range = diagnostic.Location is { } location 
-                            ? location.ToRange() 
-                            : cachedDocument.Parsed.SourceSpan!.Value.ToRange()
-                    };
-                }))
-            });
+            router.Workspace.SendSemanticTokensRefresh(new SemanticTokensRefreshParams());
+            router.Workspace.SendDiagnosticRefresh(new DiagnosticRefreshParams());
             
             return Unit.Value;
         }
@@ -93,7 +62,7 @@ namespace Zuh.Server {
         
         protected override TextDocumentSyncRegistrationOptions CreateRegistrationOptions(TextSynchronizationCapability capability, ClientCapabilities clientCapabilities)
             => new TextDocumentSyncRegistrationOptions() {
-                DocumentSelector = textDocumentSelector,
+                DocumentSelector = TextDocumentSelector.ForLanguage("zuh"),
                 Change = TextDocumentSyncKind.Full,
                 Save = new SaveOptions() { IncludeText = true }
             };
