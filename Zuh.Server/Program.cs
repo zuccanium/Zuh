@@ -14,14 +14,12 @@ namespace Zuh.Server {
                             .AddLanguageProtocolLogging()
                             .SetMinimumLevel(LogLevel.Warning)
                     )
+                    .WithServices(services => {
+                        services.AddSingleton<DocumentStore>();
+                    })
                     .WithHandler<TextDocumentHandler>()
-                    // .WithHandler<DocumentSymbolHandler>()
+                    .WithHandler<DocumentSymbolHandler>()
                     .WithHandler<SemanticTokensHandler>()
-                    // .WithServices(services => {
-                    //     services.AddSingleton(provider => {
-                    //         
-                    //     });
-                    // })
             );
             
             await server.WaitForExit.ConfigureAwait(false);

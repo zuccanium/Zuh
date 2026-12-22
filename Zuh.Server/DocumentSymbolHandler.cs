@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
@@ -12,15 +13,23 @@ using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
 namespace Zuh.Server {
     public class DocumentSymbolHandler : IDocumentSymbolHandler {
+        private readonly ILogger logger;
+        private readonly DocumentStore documentStore;
+        
+        public DocumentSymbolHandler(ILogger<SemanticTokensHandler> logger, DocumentStore documentStore) {
+            this.logger = logger;
+            this.documentStore = documentStore;
+        }
+        
         public async Task<SymbolInformationOrDocumentSymbolContainer?> Handle(DocumentSymbolParams request, CancellationToken cancellationToken) {
-            var text = await File.ReadAllTextAsync(DocumentUri.GetFileSystemPath(request)!, cancellationToken).ConfigureAwait(false);
-            
-            var parsed = ZuhParser.ParseOrThrow(text);
+            var cachedDocument = documentStore.GetDocument(request.TextDocument.Uri.Path);
             
             var analyzer = new CompilationAnalyzer() {
-                ImportResolver = new FileImportResolver(),
+                ImportResolver = new FileImportResolver() {
+                    Store = documentStore
+                },
                 UnitAsts = new() {
-                    [request.TextDocument.Uri.Path] = parsed
+                    [request.TextDocument.Uri.Path] = cachedDocument.Parsed
                 }
             };
             

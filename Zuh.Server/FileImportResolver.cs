@@ -3,24 +3,18 @@ using Zuh.Compiler.Semantics;
 
 namespace Zuh.Server {
     public class FileImportResolver : IImportResolver {
-        // copied from cli
+        public required DocumentStore Store { get; init; }
+        
         public IImportResolution ResolveImport(string sourceId, string module) {
-            // sourceId is the uri path
-            if (DocumentUri.GetFileSystemPath(sourceId) is not { } sourcePath)
+            var sourcePath = sourceId;
+            var sourceDirectoryMaybe = Path.GetDirectoryName(sourcePath);
+            
+            if (sourceDirectoryMaybe is not { } sourceDirectory)
                 return new FileImportResolution() {
                     Success = false
                 };
             
-            // converting to full paths to avoid instances of the same file with different names because of relative path bs
-            var sourceFullPath = Path.Combine(Directory.GetCurrentDirectory(), sourcePath);
-            var sourceFullDir = Path.GetDirectoryName(sourceFullPath);
-            
-            if (sourceFullDir is not { })
-                return new FileImportResolution() {
-                    Success = false
-                };
-            
-            var moduleFullPath = Path.Combine(sourceFullDir, module);
+            var moduleFullPath = Path.Combine(sourceDirectory, module);
 
             var possiblePaths = new[] {
                 moduleFullPath,
@@ -31,8 +25,8 @@ namespace Zuh.Server {
                 if (File.Exists(possiblePath))
                     return new FileImportResolution() {
                         Success = true,
-                        Id = Path.GetRelativePath(Directory.GetCurrentDirectory(), possiblePath),
-                        Path = possiblePath
+                        Store = Store,
+                        Id = possiblePath
                     };
             
             return new FileImportResolution() {

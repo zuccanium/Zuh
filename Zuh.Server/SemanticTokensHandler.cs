@@ -38,7 +38,8 @@ namespace Zuh.Server {
                         next();
                     }),
                     new Overload<Identifier>((node, next) => {
-                        var symbol = Analyzer.UnitSymbolTracker.IdentifierToSymbol[node];
+                        if (!Analyzer.UnitSymbolTracker.IdentifierToSymbol.TryGetValue(node, out var symbol))
+                            return;
                         
                         if (symbol.Type is FunctionType)
                             push(
@@ -51,8 +52,6 @@ namespace Zuh.Server {
                                 node,
                                 SemanticTokenType.Variable
                             );
-                        
-                        next();
                     }),
                     new Overload<Declaration>((node, next) => {
                         push(
@@ -87,9 +86,11 @@ namespace Zuh.Server {
         }
         
         private readonly ILogger logger;
+        private readonly DocumentStore documentStore;
         
-        public SemanticTokensHandler(ILogger<SemanticTokensHandler> logger) {
+        public SemanticTokensHandler(ILogger<SemanticTokensHandler> logger, DocumentStore documentStore) {
             this.logger = logger;
+            this.documentStore = documentStore;
         }
         
         protected override SemanticTokensRegistrationOptions CreateRegistrationOptions(
@@ -102,9 +103,7 @@ namespace Zuh.Server {
                     TokenModifiers = capability.TokenModifiers,
                     TokenTypes = capability.TokenTypes
                 },
-                Full = new SemanticTokensCapabilityRequestFull() {
-                    Delta = true
-                },
+                Full = new SemanticTokensCapabilityRequestFull(),
                 Range = true
             };
         
@@ -140,14 +139,14 @@ namespace Zuh.Server {
             ITextDocumentIdentifierParams identifier,
             CancellationToken cancellationToken
         ) {
-            var text = await File.ReadAllTextAsync(DocumentUri.GetFileSystemPath(identifier)!, cancellationToken).ConfigureAwait(false);
-            
-            var parsed = ZuhParser.ParseOrThrow(text);
+            var cachedDocument = documentStore.GetDocument(identifier.TextDocument.Uri.Path);
             
             var analyzer = new CompilationAnalyzer() {
-                ImportResolver = new FileImportResolver(),
+                ImportResolver = new FileImportResolver() {
+                    Store = documentStore
+                },
                 UnitAsts = new() {
-                    [identifier.TextDocument.Uri.Path] = parsed
+                    [identifier.TextDocument.Uri.Path] = cachedDocument.Parsed
                 }
             };
             
@@ -158,7 +157,7 @@ namespace Zuh.Server {
                 Builder = builder
             };
             
-            visitor.Visit(parsed);
+            visitor.Visit(cachedDocument.Parsed);
         }
 
         protected override Task<SemanticTokensDocument> GetSemanticTokensDocument(

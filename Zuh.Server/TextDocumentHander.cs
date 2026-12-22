@@ -17,6 +17,7 @@ namespace Zuh.Server {
         private readonly ILanguageServerFacade router;
         private readonly ILogger<TextDocumentHandler> logger;
         private readonly ILanguageServerConfiguration configuration;
+        private readonly DocumentStore documentStore;
         
         private readonly TextDocumentSelector textDocumentSelector = new TextDocumentSelector(
             new TextDocumentFilter() {
@@ -24,12 +25,11 @@ namespace Zuh.Server {
             }
         );
 
-        public TextDocumentHandler(ILanguageServerFacade router, ILogger<TextDocumentHandler> logger, ILanguageServerConfiguration configuration) {
+        public TextDocumentHandler(ILanguageServerFacade router, ILogger<TextDocumentHandler> logger, ILanguageServerConfiguration configuration, DocumentStore documentStore) {
             this.router = router;
             this.logger = logger;
             this.configuration = configuration;
-            
-            logger.LogError("ctor");
+            this.documentStore = documentStore;
         }
 
         public override TextDocumentAttributes GetTextDocumentAttributes(DocumentUri uri) {
@@ -39,9 +39,6 @@ namespace Zuh.Server {
         public override async Task<Unit> Handle(DidOpenTextDocumentParams request, CancellationToken cancellationToken) {
             await Task.Yield();
             
-            logger.LogError("opened");
-            logger.LogInformation("opened");
-            
             return Unit.Value;
         }
 
@@ -49,13 +46,14 @@ namespace Zuh.Server {
             await Task.Yield();
 
             var uri = request.TextDocument.Uri;
-            var text = request.ContentChanges.First().Text;
-            var parsed = ZuhParser.ParseOrThrow(text);
+            var cachedDocument = documentStore.Update(uri.Path, request.ContentChanges.First().Text);
             
             var analyzer = new CompilationAnalyzer() {
-                ImportResolver = new FileImportResolver(),
+                ImportResolver = new FileImportResolver() {
+                    Store = documentStore
+                },
                 UnitAsts = new() {
-                    [uri.Path] = parsed
+                    [uri.Path] = cachedDocument.Parsed
                 }
             };
             
@@ -73,7 +71,7 @@ namespace Zuh.Server {
                         },
                         Range = diagnostic.Location is { } location 
                             ? location.ToRange() 
-                            : parsed.SourceSpan!.Value.ToRange()
+                            : cachedDocument.Parsed.SourceSpan!.Value.ToRange()
                     };
                 }))
             });
@@ -84,15 +82,11 @@ namespace Zuh.Server {
         public override async Task<Unit> Handle(DidSaveTextDocumentParams request, CancellationToken cancellationToken) {
             await Task.Yield();
             
-            logger.LogError("saved");
-            
             return Unit.Value;
         }
 
         public override async Task<Unit> Handle(DidCloseTextDocumentParams request, CancellationToken cancellationToken) {
             await Task.Yield();
-            
-            logger.LogError("closing");
             
             return Unit.Value;
         }

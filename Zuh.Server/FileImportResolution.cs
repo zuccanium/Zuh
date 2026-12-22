@@ -9,15 +9,13 @@ namespace Zuh.Server {
         public bool Success { get; init; }
         
         public string? Id { get; init; }
-        public string? Path { get; init; }
+        
+        public DocumentStore? Store { get; init; }
         
         public ZuhFile FetchFile(out DiagnosticCollector diagnostics) {
-            var fileContent = File.ReadAllText(Path!);
-            var parsed = ZuhParser.ParseOrThrow(fileContent);
-            
             diagnostics = [];
-
-            return parsed;
+            
+            return Store!.GetDocument(Id!).Parsed;
         }
     }
 }
