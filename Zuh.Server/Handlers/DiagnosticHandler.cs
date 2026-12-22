@@ -5,7 +5,7 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Zuh.Compiler.Semantics.Analyzers;
 using Zuh.Server.Extensions;
 
-namespace Zuh.Server {
+namespace Zuh.Server.Handlers {
     public class DiagnosticHandler : DocumentDiagnosticHandlerBase {
         private readonly ILogger logger;
         private readonly DocumentStore documentStore;

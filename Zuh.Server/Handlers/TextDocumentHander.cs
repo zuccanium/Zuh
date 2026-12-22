@@ -7,13 +7,8 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Workspace;
-using Zuh.Compiler.Parsing;
-using Zuh.Compiler.Semantics.Analyzers;
-using Zuh.Compiler.Utils;
-using Zuh.Server.Extensions;
-using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Zuh.Server {
+namespace Zuh.Server.Handlers {
     public class TextDocumentHandler : TextDocumentSyncHandlerBase {
         private readonly ILanguageServerFacade router;
         private readonly ILogger<TextDocumentHandler> logger;

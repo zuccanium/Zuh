@@ -1,17 +1,13 @@
 using Microsoft.Extensions.Logging;
-using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Zuh.Compiler.Ast;
-using Zuh.Compiler.Parsing;
 using Zuh.Compiler.Semantics.Analyzers;
 using Zuh.Compiler.Semantics.Types;
-using Zuh.Compiler.Utils;
 using Zuh.Server.Extensions;
-using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Zuh.Server {
+namespace Zuh.Server.Handlers {
     public class DocumentSymbolHandler : IDocumentSymbolHandler {
         private readonly ILogger logger;
         private readonly DocumentStore documentStore;

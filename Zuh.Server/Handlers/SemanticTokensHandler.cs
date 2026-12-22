@@ -1,17 +1,13 @@
 using Microsoft.Extensions.Logging;
-using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Zuh.Compiler.Ast;
-using Zuh.Compiler.Parsing;
 using Zuh.Compiler.Semantics.Analyzers;
 using Zuh.Compiler.Semantics.Types;
 using Zuh.Compiler.Semantics.Visitors;
-using Zuh.Compiler.Utils;
-using Range = System.Range;
 
-namespace Zuh.Server {
+namespace Zuh.Server.Handlers {
     public class SemanticTokensHandler : SemanticTokensHandlerBase {
         public class SemanticTokenVisitor : Visitor {
             public required UnitAnalyzer Analyzer { get; init; }
